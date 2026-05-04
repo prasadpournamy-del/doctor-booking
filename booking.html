@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Booking</title>
+
+  <!-- Premium Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #eef2f3, #dfe9f3);
+      text-align: center;
+      margin: 0;
+    }
+
+    nav {
+      background: #0a3d62;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    nav a {
+      color: white;
+      margin: 10px;
+      text-decoration: none;
+    }
+
+    .container {
+      background: white;
+      width: 350px;
+      margin: 80px auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    button {
+      background: #0a3d62;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    #message {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav>
+  <h2>City Hospital</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="doctors.html">Doctors</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Book Appointment</h2>
+
+  <input type="text" id="name" placeholder="Your Name">
+
+  <select id="doctor">
+    <option>Select Doctor</option>
+    <option>Dr. Anil (Cardiologist)</option>
+    <option>Dr. Meera (Dermatologist)</option>
+    <option>Dr. Rahul (General)</option>
+  </select>
+
+  <input type="date" id="date">
+
+  <!-- ✅ Correct Button -->
+  <button onclick="bookAppointment()">Book Now</button>
+
+  <p id="message"></p>
+</div>
+
+<!-- ✅ Firebase Script -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCtzva0shayeu8bK1f38Q8a8vGfSefz6WI",
+  authDomain: "doctor-booking-2b663.firebaseapp.com",
+  projectId: "doctor-booking-2b663",
+  storageBucket: "doctor-booking-2b663.firebasestorage.app",
+  messagingSenderId: "977255636613",
+  appId: "1:977255636613:web:1af10bb508f5b2ddabd3ec"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.bookAppointment = async function () {
+  let name = document.getElementById("name").value;
+  let doctor = document.getElementById("doctor").value;
+  let date = document.getElementById("date").value;
+
+  if (!name || doctor === "Select Doctor" || !date) {
+    document.getElementById("message").innerText = "⚠️ Fill all fields!";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "appointments"), {
+      name: name,
+      doctor: doctor,
+      date: date,
+      createdAt: new Date()
+    });
+
+    document.getElementById("message").innerText = "✅ Booking Saved Successfully!";
+  } catch (error) {
+    document.getElementById("message").innerText = "❌ Error saving booking";
+    console.error(error);
+  }
+};
+</script>
+
+</body>
+</html>
